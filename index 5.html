@@ -1,0 +1,1408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>How do you view the real estate market? Help us learn from your experience.</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 700px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            display: flex;
+            flex-direction: column;
+            height: 90vh;
+            max-height: 800px;
+        }
+
+        .welcome-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .welcome-card {
+            background: #fff;
+            border-radius: 18px;
+            padding: 40px 32px;
+            max-width: 460px;
+            width: 100%;
+            text-align: center;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+
+        .welcome-icon {
+            font-size: 56px;
+            margin-bottom: 12px;
+        }
+
+        .welcome-card h1 {
+            font-size: 24px;
+            color: #333;
+            margin-bottom: 14px;
+            line-height: 1.3;
+        }
+
+        .welcome-card p {
+            color: #555;
+            font-size: 16px;
+            line-height: 1.5;
+            margin-bottom: 12px;
+        }
+
+        .welcome-card .welcome-sub {
+            font-size: 14px;
+            color: #888;
+        }
+
+        .btn-start {
+            margin-top: 18px;
+            padding: 16px 48px;
+            font-size: 18px;
+            font-weight: 700;
+            color: #fff;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+            box-shadow: 0 6px 18px rgba(102,126,234,0.4);
+        }
+
+        .btn-start:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 24px rgba(102,126,234,0.5);
+        }
+
+        .wheel-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 1100;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            background: rgba(40, 20, 70, 0.85);
+        }
+
+        .wheel-overlay.show {
+            display: flex;
+        }
+
+        .wheel-card {
+            background: #fff;
+            border-radius: 20px;
+            padding: 28px 24px 32px;
+            max-width: 420px;
+            width: 100%;
+            text-align: center;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+        }
+
+        .wheel-card h2 {
+            font-size: 24px;
+            color: #333;
+            margin-bottom: 8px;
+        }
+
+        .wheel-card p {
+            color: #666;
+            font-size: 15px;
+            line-height: 1.5;
+            margin-bottom: 18px;
+        }
+
+        .wheel-stage {
+            position: relative;
+            width: 300px;
+            max-width: 80vw;
+            margin: 0 auto 20px;
+        }
+
+        .wheel-pointer {
+            position: absolute;
+            top: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 34px;
+            color: #e53935;
+            z-index: 2;
+            filter: drop-shadow(0 2px 2px rgba(0,0,0,0.3));
+            line-height: 1;
+        }
+
+        #wheel {
+            width: 100%;
+            height: auto;
+            transform: rotate(0deg);
+            transition: transform 5s cubic-bezier(0.17, 0.67, 0.12, 0.99);
+            border-radius: 50%;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.25);
+        }
+
+        .btn-spin {
+            padding: 16px 56px;
+            font-size: 20px;
+            font-weight: 800;
+            letter-spacing: 1px;
+            color: #fff;
+            background: linear-gradient(135deg, #f7971e 0%, #e53935 100%);
+            border: none;
+            border-radius: 30px;
+            cursor: pointer;
+            box-shadow: 0 6px 18px rgba(229,57,53,0.4);
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        .btn-spin:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 24px rgba(229,57,53,0.5);
+        }
+
+        .btn-spin:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .wheel-result {
+            margin-top: 18px;
+            font-size: 20px;
+            font-weight: 700;
+            min-height: 28px;
+            color: #4a5bd0;
+        }
+
+        .claim-flow {
+            margin-top: 16px;
+            border-top: 1px solid #eee;
+            padding-top: 16px;
+        }
+
+        .claim-step {
+            font-size: 15px;
+            color: #555;
+            margin-bottom: 10px;
+        }
+
+        .claim-btn {
+            margin-top: 6px;
+            padding: 14px 32px;
+            font-size: 17px;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 12px 12px 0 0;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 24px;
+            margin-bottom: 5px;
+        }
+
+        .header p {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .chat-container {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            background: #f8f9fa;
+        }
+
+        .message {
+            display: flex;
+            margin-bottom: 15px;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .message.bot {
+            justify-content: flex-start;
+        }
+
+        .message.user {
+            justify-content: flex-end;
+        }
+
+        .message-content {
+            max-width: 80%;
+            padding: 12px 16px;
+            border-radius: 12px;
+            word-wrap: break-word;
+        }
+
+        .bot .message-content {
+            background: white;
+            color: #333;
+            border: 1px solid #e0e0e0;
+        }
+
+        .user .message-content {
+            background: #667eea;
+            color: white;
+            border-radius: 12px;
+        }
+
+        .input-section {
+            border-top: 1px solid #e0e0e0;
+            padding: 20px;
+            background: white;
+            border-radius: 0 0 12px 12px;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .input-group {
+            position: relative;
+        }
+
+        .input-group input {
+            flex: 1;
+            padding: 20px 22px;
+            border: 3px solid #667eea;
+            border-radius: 12px;
+            font-size: 20px;
+            font-weight: 500;
+            background: #f5f7ff;
+            box-shadow: 0 2px 10px rgba(102, 126, 234, 0.15);
+        }
+
+        .input-group input::placeholder {
+            color: #8a93b8;
+            font-size: 18px;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: #4a5bd0;
+            background: #fff;
+            box-shadow: 0 0 0 5px rgba(102, 126, 234, 0.25);
+        }
+
+        .entry-label {
+            display: block;
+            font-size: 15px;
+            font-weight: 700;
+            color: #667eea;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .option-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin: 10px 0 18px 0;
+        }
+
+        .option-btn {
+            padding: 16px 28px;
+            border: 3px solid #667eea;
+            border-radius: 14px;
+            background: #fff;
+            color: #4a5bd0;
+            font-size: 19px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            box-shadow: 0 3px 10px rgba(102, 126, 234, 0.18);
+        }
+
+        .option-btn:hover {
+            background: #667eea;
+            color: #fff;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(102, 126, 234, 0.35);
+        }
+
+        button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+        }
+
+        .btn-send {
+            background: #667eea;
+            color: white;
+            min-width: 120px;
+            font-size: 19px;
+            padding: 18px 28px;
+            border-radius: 12px;
+        }
+
+        .btn-send:hover {
+            background: #5568d3;
+        }
+
+        .btn-send:active {
+            transform: scale(0.98);
+        }
+
+        .btn-voice {
+            background: #f44336;
+            color: white;
+            min-width: 120px;
+        }
+
+        .btn-voice.listening {
+            background: #d32f2f;
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                opacity: 1;
+            }
+            50% {
+                opacity: 0.7;
+            }
+        }
+
+        .btn-download {
+            background: #4caf50;
+            color: white;
+            min-width: 150px;
+        }
+
+        .btn-download:hover {
+            background: #45a049;
+        }
+
+        .language-select {
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 14px;
+            background: white;
+        }
+
+        .status {
+            font-size: 12px;
+            color: #666;
+            margin-top: 10px;
+            text-align: center;
+        }
+
+        .status.error {
+            color: #f44336;
+        }
+
+        .status.success {
+            color: #4caf50;
+        }
+
+        .form-section {
+            background: #f0f4ff;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+
+        .form-section h3 {
+            font-size: 14px;
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 18px 20px;
+            margin-bottom: 12px;
+            border: 3px solid #667eea;
+            border-radius: 12px;
+            font-size: 19px;
+            background: #f5f7ff;
+        }
+
+        .form-input::placeholder {
+            color: #8a93b8;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: #4a5bd0;
+            background: #fff;
+            box-shadow: 0 0 0 5px rgba(102, 126, 234, 0.25);
+        }
+
+        .controls {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+    </style>
+</head>
+<body>
+    <div class="welcome-overlay" id="welcomeScreen">
+        <div class="welcome-card">
+            <div class="welcome-icon">🏠</div>
+            <h1>How do you view the real estate market?</h1>
+            <p>Help us learn from your experience — and you'll be eligible to win a FREE Starbucks gift card! ☕</p>
+            <p class="welcome-sub">I'll read each question aloud. You can answer by speaking or typing, in any language.</p>
+            <button class="btn-start" id="startBtn" onclick="beginApp()">▶ Start</button>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="header">
+            <h1>🏠 How do you view the real estate market?</h1>
+            <p>Help us learn from your experience.</p>
+        </div>
+
+        <div class="chat-container" id="chatContainer"></div>
+
+        <div class="input-section">
+            <div class="form-section" id="formSection" style="display: none;">
+                <h3>Your Information</h3>
+                <input type="text" id="nameInput" class="form-input" placeholder="Your name" />
+                <input type="email" id="emailInput" class="form-input" placeholder="Your email" />
+                <input type="tel" id="phoneInput" class="form-input" placeholder="Your phone number" />
+            </div>
+
+            <div class="controls">
+                <select id="languageSelect" class="language-select">
+                    <option value="en-US">English</option>
+                    <option value="es-ES">Español</option>
+                    <option value="fr-FR">Français</option>
+                    <option value="de-DE">Deutsch</option>
+                    <option value="zh-CN">中文</option>
+                    <option value="ja-JP">日本語</option>
+                </select>
+            </div>
+
+            <label class="entry-label" for="messageInput">✍️ Type your answer here</label>
+            <div class="input-group">
+                <input type="text" id="messageInput" placeholder="Type your response, or tap 🎤 Listen to speak..." />
+                <button class="btn-send" onclick="sendMessage()">Send</button>
+            </div>
+
+            <div class="button-group">
+                <button class="btn-voice" id="voiceBtn" onclick="toggleVoiceInput()">🎤 Listen</button>
+                <button class="btn-download" onclick="downloadForm()" style="display: none;" id="downloadBtn">📥 Download Form</button>
+            </div>
+
+            <div class="status" id="status"></div>
+        </div>
+    </div>
+
+    <div class="wheel-overlay" id="wheelOverlay">
+        <div class="wheel-card">
+            <h2 id="wheelTitle">🎡 Spin the Wheel!</h2>
+            <p id="wheelSubtitle">You've earned a spin — give it a whirl for your chance to win a $5 Starbucks gift card! ☕</p>
+            <div class="wheel-stage">
+                <div class="wheel-pointer">▼</div>
+                <svg id="wheel" viewBox="0 0 300 300"></svg>
+            </div>
+            <button class="btn-spin" id="spinBtn" onclick="spinWheel()">SPIN</button>
+            <div class="wheel-result" id="wheelResult"></div>
+
+            <div class="claim-flow" id="claimFlow" style="display:none;">
+                <p class="claim-step" id="claimStep1">📱 To claim your gift card, verify your mobile number. We'll text you a confirmation code.</p>
+                <input type="tel" id="claimPhone" class="form-input" placeholder="Your mobile number" />
+                <button class="btn-spin claim-btn" id="sendCodeBtn" onclick="sendVerificationCode()">Text me a code</button>
+
+                <div id="codeEntry" style="display:none;">
+                    <p class="claim-step">Enter the 6-digit code we just texted you:</p>
+                    <input type="text" id="claimCode" class="form-input" placeholder="6-digit code" inputmode="numeric" maxlength="6" />
+                    <button class="btn-spin claim-btn" id="verifyCodeBtn" onclick="verifyCode()">Verify &amp; Claim</button>
+                </div>
+
+                <div class="wheel-result" id="claimResult"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Speech Recognition Setup
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        const synth = window.speechSynthesis;
+        let recognition;
+        let isListening = false;
+        let conversationEnded = false;
+        let conversationHistory = [];
+        let userInfo = {
+            name: '',
+            email: '',
+            phone: '',
+            monthlyRent: 0,
+            yearsRented: 0
+        };
+
+        if (SpeechRecognition) {
+            recognition = new SpeechRecognition();
+            recognition.continuous = false;
+            recognition.interimResults = true;
+        }
+
+        // Load available voices (some browsers populate them asynchronously)
+        let availableVoices = [];
+        function loadVoices() {
+            availableVoices = synth ? synth.getVoices() : [];
+        }
+        loadVoices();
+        if (synth && typeof synth.onvoiceschanged !== 'undefined') {
+            synth.onvoiceschanged = loadVoices;
+        }
+
+        // Pick the most natural-sounding voice for the chosen language
+        function getPreferredVoice(lang) {
+            if (!availableVoices.length) loadVoices();
+            const base = (lang || 'en-US').toLowerCase().split('-')[0];
+            const langMatches = availableVoices.filter(v => v.lang && v.lang.toLowerCase().startsWith(base));
+            const pool = langMatches.length ? langMatches : availableVoices;
+            // Preference order: modern neural/natural voices first, robotic ones last
+            const preferred = [
+                'natural', 'neural', 'google', 'samantha', 'aria', 'jenny', 'ava',
+                'serena', 'sonia', 'libby', 'emma', 'allison', 'siri', 'premium', 'enhanced'
+            ];
+            for (const name of preferred) {
+                const hit = pool.find(v => v.name && v.name.toLowerCase().includes(name));
+                if (hit) return hit;
+            }
+            // Avoid the classic robotic fallbacks if anything else exists
+            const nonRobotic = pool.find(v => !/microsoft (david|mark|zira)|fred|albert|default/i.test(v.name || ''));
+            return nonRobotic || pool[0] || null;
+        }
+
+        // Conversation flow with branching
+        const allQuestions = {
+            start: {
+                type: 'info',
+                autoAdvance: true,
+                pauseAfter: 2000,
+                question: "At the end of this questionnaire you'll be eligible to win a FREE Starbucks gift card! ☕",
+                branches: { 'next': 'ownQuestion' }
+            },
+            ownQuestion: {
+                type: 'qualify',
+                question: "Do you own any Real Estate?",
+                options: ['Yes', 'No', 'Not sure'],
+                branches: {
+                    'Yes': 'ownRealEstate_yes',
+                    'No': 'doYouRent',
+                    'Not sure': 'doYouRent'
+                }
+            },
+            ownRealEstate_yes: {
+                type: 'qualify',
+                question: "Awesome! How's your current interest rate — any thoughts on refinancing?",
+                options: ['Happy with it', 'Interested in a refi', 'Not sure'],
+                branches: { 'next': 'whereOwn' }
+            },
+            whereOwn: {
+                type: 'open',
+                question: "Where do you own?",
+                branches: { 'next': 'howLongOwned' }
+            },
+            howLongOwned: {
+                type: 'open',
+                question: "How long have you owned for?",
+                branches: { 'next': 'upgradeDownsize' }
+            },
+            upgradeDownsize: {
+                type: 'qualify',
+                question: "Have you thought about an upgrade or possibly downsizing?",
+                options: ['Yes, upgrade', 'Yes, downsize', 'No', 'Maybe'],
+                branches: { 'next': 'neighborhoodInterest' }
+            },
+            neighborhoodInterest: {
+                type: 'qualify',
+                question: "Would you like to see what's happening in your neighborhood?",
+                options: ['Yes', 'No', 'Maybe'],
+                branches: { 'next': 'consideredSelling' }
+            },
+            consideredSelling: {
+                type: 'qualify',
+                question: "Have you considered selling?",
+                options: ['Yes', 'No', 'Maybe', 'Not in the near future'],
+                branches: { 'next': 'knowEquity' }
+            },
+            knowEquity: {
+                type: 'qualify',
+                question: "Do you know how much equity you have?",
+                options: ['Yes', 'No', 'Not sure'],
+                branches: {
+                    'No': 'findOutEquity',
+                    'Not sure': 'findOutEquity',
+                    'Yes': 'equityInfo'
+                }
+            },
+            findOutEquity: {
+                type: 'qualify',
+                question: "Would you like to find out?",
+                options: ['Yes', 'No'],
+                branches: { 'next': 'equityInfo' }
+            },
+            equityInfo: {
+                type: 'info',
+                autoAdvance: true,
+                question: "Did you know the average home owner accumulated 10.5% in home equity in the last 3 years? That's roughly $55,000 on average!",
+                branches: { 'next': 'passiveIncome' }
+            },
+            passiveIncome: {
+                type: 'qualify',
+                question: "Have you thought about passive income with a second home, or do you already own two or more properties?",
+                options: ['Interested in a second home', 'Already own 2+', 'Maybe', 'Not interested'],
+                branches: {
+                    'Not interested': 'wantGamePlan',
+                    'next': 'manageHomes'
+                }
+            },
+            manageHomes: {
+                type: 'qualify',
+                question: "Do you manage your properties yourself, or would you like a professional to help you with that?",
+                options: ['I manage them myself', "I'd like professional help", 'Not sure'],
+                branches: {
+                    'help': 'pmServices',
+                    'Not sure': 'pmServices',
+                    'myself': 'wantGamePlan'
+                }
+            },
+            pmServices: {
+                type: 'info',
+                autoAdvance: true,
+                question: "💡 We can help leverage property management services to maximize your returns with minimal effort!",
+                branches: { 'next': 'wantGamePlan' }
+            },
+            wantGamePlan: {
+                type: 'qualify',
+                question: "It sounds like there could be a real opportunity here. Would you like to set up a quick appointment with one of our agents to build your personalized buying or selling game plan? We can also send you an email or text with additional details — whatever's easiest for you.",
+                options: ['Yes, book an appointment', 'Email me details', 'Text me details', 'No thanks'],
+                branches: {
+                    'Yes': 'collectInfo',
+                    'Email': 'collectInfo',
+                    'Text': 'collectInfo',
+                    'No': 'funDay'
+                }
+            },
+            funDay: {
+                type: 'farewell',
+                question: "No problem at all — thanks so much for chatting with me! Enjoy the rest of your day and have fun shopping. 🛍️",
+                branches: { 'next': 'end' }
+            },
+            collectInfo: {
+                type: 'info',
+                question: "Great! May I have your name?",
+                field: 'name',
+                branches: { 'next': 'emailInfo' }
+            },
+            emailInfo: {
+                type: 'info',
+                question: "What's your email address?",
+                field: 'email',
+                branches: { 'next': 'phoneInfo' }
+            },
+            phoneInfo: {
+                type: 'info',
+                question: "And what's the best phone number to reach you?",
+                field: 'phone',
+                branches: { 'next': 'appointmentAvailable' }
+            },
+            appointmentAvailable: {
+                type: 'qualify',
+                question: "Would you be available for a consultation call this week?",
+                options: ['Yes', 'Next week', 'Following week', 'Need to check calendar'],
+                branches: { 'next': 'end' }
+            },
+            // No - Renter flow
+            doYouRent: {
+                type: 'qualify',
+                question: "Do you rent?",
+                options: ['Yes', 'No'],
+                branches: {
+                    'Yes': 'monthlyRent',
+                    'No': 'wantGamePlan'
+                }
+            },
+            monthlyRent: {
+                type: 'open',
+                question: "How much do you pay monthly?",
+                branches: { 'next': 'yearsRented' }
+            },
+            yearsRented: {
+                type: 'open',
+                question: "How many years have you rented for?",
+                branches: { 'next': 'rentCalculation' }
+            },
+            rentCalculation: {
+                type: 'info',
+                question: "Calculating your rent paid...",
+                branches: { 'next': 'ownMoney' }
+            },
+            ownMoney: {
+                type: 'qualify',
+                question: "Wouldn't it be nice to keep most of that money for yourself? I can show you how to buy a home with less money out of pocket than it takes to rent.",
+                options: ['Yes', 'Tell me more', 'Not sure'],
+                branches: { 'next': 'downPaymentQ' }
+            },
+            downPaymentQ: {
+                type: 'qualify',
+                question: "Would you like to know more about down payment assistance programs?",
+                options: ['Yes', 'No', 'Tell me more'],
+                branches: {
+                    'No': 'seeDeals',
+                    'next': 'downPaymentInfo'
+                }
+            },
+            downPaymentInfo: {
+                type: 'info',
+                autoAdvance: true,
+                question: "There are down payment assistance programs that put free money toward your home purchase — money you never have to pay back. And here's the part most renters don't realize: right now it's actually cheaper to BUY a home, with less out of pocket, than it costs to RENT one.",
+                branches: { 'next': 'seeDeals' }
+            },
+            seeDeals: {
+                type: 'qualify',
+                question: "Would you like to see current Las Vegas real estate opportunities?",
+                options: ['Yes', 'No', 'Maybe'],
+                branches: { 'next': 'leaseSatisfaction' }
+            },
+            leaseSatisfaction: {
+                type: 'qualify',
+                question: "Have you heard of a 'lease satisfaction' or rent-to-own option?",
+                options: ['Yes', 'No', 'Tell me more'],
+                branches: { 'next': 'rentStats' }
+            },
+            rentStats: {
+                type: 'info',
+                autoAdvance: true,
+                question: "Did you know the average rent for a home in Las Vegas is $2,200/month? Renters are giving away over $26,000 in rent each year they'll never see again. (Average as of January 2026)",
+                branches: { 'next': 'wantGamePlan' }
+            },
+            end: null
+        };
+
+        let currentQuestion = 'start';
+
+        // Begin the app once the user clicks Start (also unlocks browser audio)
+        function beginApp() {
+            const screen = document.getElementById('welcomeScreen');
+            if (screen) screen.style.display = 'none';
+
+            // Prime speech synthesis with a silent utterance so reading aloud works
+            if (synth) {
+                try {
+                    synth.resume();
+                    const warmUp = new SpeechSynthesisUtterance('');
+                    warmUp.volume = 0;
+                    synth.speak(warmUp);
+                } catch (e) {}
+            }
+            loadVoices();
+
+            startConversation();
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('messageInput').addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') sendMessage();
+            });
+
+            if (recognition) {
+                recognition.onstart = () => {
+                    isListening = true;
+                    updateVoiceButton();
+                };
+
+                recognition.onend = () => {
+                    isListening = false;
+                    updateVoiceButton();
+                };
+
+                recognition.onresult = (event) => {
+                    let transcript = '';
+                    for (let i = event.resultIndex; i < event.results.length; i++) {
+                        transcript += event.results[i][0].transcript;
+                    }
+                    if (event.results[event.results.length - 1].isFinal) {
+                        document.getElementById('messageInput').value = transcript;
+                        setTimeout(() => sendMessage(), 500);
+                    }
+                };
+
+                recognition.onerror = (event) => {
+                    showStatus('Error: ' + event.error, 'error');
+                };
+            }
+        });
+
+        function startConversation() {
+            const q = allQuestions[currentQuestion];
+            addBotMessage(q.question);
+            if (q.autoAdvance) {
+                const delay = q.pauseAfter || 0;
+                speakMessage(q.question, () => setTimeout(() => moveToNextQuestion(''), delay));
+            } else {
+                speakMessage(q.question);
+                showOptions(q.options);
+            }
+        }
+
+        // ---- Prize Wheel ----
+        const WHEEL_SEGMENTS = 8;
+        const WHEEL_LABELS = ['THANK YOU', 'WIN $5'];
+        let wheelBuilt = false;
+        let wheelRotation = 0;
+        let wheelSpun = false;
+
+        function buildWheel() {
+            const svg = document.getElementById('wheel');
+            const cx = 150, cy = 150, r = 150;
+            const seg = 360 / WHEEL_SEGMENTS;
+            const colors = ['#667eea', '#00704A']; // blue + Starbucks green
+            const pt = (deg) => {
+                const rad = deg * Math.PI / 180;
+                return [cx + r * Math.sin(rad), cy - r * Math.cos(rad)];
+            };
+            let html = '';
+            for (let i = 0; i < WHEEL_SEGMENTS; i++) {
+                const d0 = i * seg, d1 = (i + 1) * seg;
+                const [x0, y0] = pt(d0), [x1, y1] = pt(d1);
+                html += `<path d="M${cx},${cy} L${x0.toFixed(2)},${y0.toFixed(2)} A${r},${r} 0 0 1 ${x1.toFixed(2)},${y1.toFixed(2)} Z" fill="${colors[i % 2]}" stroke="#fff" stroke-width="2"/>`;
+                const mid = d0 + seg / 2;
+                const lrad = mid * Math.PI / 180, lr = 92;
+                const lx = cx + lr * Math.sin(lrad), ly = cy - lr * Math.cos(lrad);
+                html += `<text x="${lx.toFixed(2)}" y="${ly.toFixed(2)}" fill="#fff" font-size="14" font-weight="700" text-anchor="middle" dominant-baseline="middle" transform="rotate(${mid.toFixed(2)} ${lx.toFixed(2)} ${ly.toFixed(2)})">${WHEEL_LABELS[i % 2]}</text>`;
+            }
+            html += `<circle cx="${cx}" cy="${cy}" r="20" fill="#fff" stroke="#e53935" stroke-width="3"/>`;
+            svg.innerHTML = html;
+            wheelBuilt = true;
+        }
+
+        function showWheel() {
+            if (!wheelBuilt) buildWheel();
+            document.getElementById('wheelOverlay').classList.add('show');
+        }
+
+        function spinWheel() {
+            if (wheelSpun) return;
+            wheelSpun = true;
+            document.getElementById('spinBtn').disabled = true;
+
+            const seg = 360 / WHEEL_SEGMENTS;
+            const winIndex = Math.floor(Math.random() * WHEEL_SEGMENTS);
+            const isWinner = (winIndex % 2) === 1; // odd segments = WIN $5
+            const segCenter = winIndex * seg + seg / 2;
+            wheelRotation += 5 * 360 + (360 - segCenter); // 5 full spins, land on winner
+            document.getElementById('wheel').style.transform = `rotate(${wheelRotation}deg)`;
+
+            setTimeout(() => {
+                const result = document.getElementById('wheelResult');
+                if (isWinner) {
+                    result.textContent = '🎉 You won a $5 Starbucks gift card!';
+                    speakMessage('Congratulations! You won a five dollar Starbucks gift card!');
+                    showClaimFlow();
+                } else {
+                    result.textContent = '🙏 Thank you for your time!';
+                    speakMessage('Thank you for your time!');
+                }
+            }, 5200);
+        }
+
+        // ---- Gift card claim: SMS verification ----
+        let verificationCode = null;
+
+        // To send real texts, point this at your SMS backend (e.g. a Twilio function).
+        // Leave blank to run in demo mode (the code is shown on screen for testing).
+        const SMS_ENDPOINT = '';
+
+        async function sendSms(phone, message) {
+            if (!SMS_ENDPOINT) return { delivered: false };
+            try {
+                const r = await fetch(SMS_ENDPOINT, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ phone, message })
+                });
+                return { delivered: r.ok };
+            } catch (e) {
+                return { delivered: false };
+            }
+        }
+
+        function showClaimFlow() {
+            const flow = document.getElementById('claimFlow');
+            flow.style.display = 'block';
+            const phoneInput = document.getElementById('claimPhone');
+            const step1 = document.getElementById('claimStep1');
+            if (userInfo.phone) {
+                phoneInput.value = userInfo.phone;
+                const last4 = String(userInfo.phone).replace(/\D/g, '').slice(-4);
+                step1.textContent = `📱 To claim your gift card, we'll text a confirmation code to the number you gave us${last4 ? ' ending in ' + last4 : ''}. Tap below to receive it.`;
+            }
+        }
+
+        async function sendVerificationCode() {
+            const phone = (document.getElementById('claimPhone').value || '').trim();
+            const res = document.getElementById('claimResult');
+            if (phone.replace(/\D/g, '').length < 10) {
+                res.textContent = 'Please enter a valid mobile number.';
+                return;
+            }
+            userInfo.phone = phone;
+            verificationCode = String(Math.floor(100000 + Math.random() * 900000));
+
+            const sent = await sendSms(phone, `Your $5 Starbucks gift card confirmation code is ${verificationCode}`);
+
+            document.getElementById('codeEntry').style.display = 'block';
+            document.getElementById('sendCodeBtn').disabled = true;
+
+            if (sent.delivered) {
+                res.textContent = 'Code sent! Check your phone for the 6-digit code.';
+            } else {
+                // Demo mode — no SMS service connected yet
+                res.innerHTML = `Demo mode: your code is <strong>${verificationCode}</strong>. (Connect an SMS service to text it automatically.)`;
+            }
+        }
+
+        function verifyCode() {
+            const entered = (document.getElementById('claimCode').value || '').trim();
+            const res = document.getElementById('claimResult');
+            if (verificationCode && entered === verificationCode) {
+                res.innerHTML = '✅ Verified! Your $5 Starbucks gift card is on its way. Enjoy! ☕';
+                document.getElementById('verifyCodeBtn').disabled = true;
+                document.getElementById('claimCode').disabled = true;
+                speakMessage('Verified! Your five dollar Starbucks gift card is on its way. Enjoy!');
+            } else {
+                res.textContent = "❌ That code doesn't match. Please try again.";
+            }
+        }
+
+        function showOptions(options) {
+            // Remove any previous option buttons
+            const old = document.getElementById('optionButtons');
+            if (old) old.remove();
+            if (!Array.isArray(options) || options.length === 0) return;
+            const chatContainer = document.getElementById('chatContainer');
+            const wrap = document.createElement('div');
+            wrap.id = 'optionButtons';
+            wrap.className = 'option-buttons';
+            options.forEach(opt => {
+                const b = document.createElement('button');
+                b.type = 'button';
+                b.className = 'option-btn';
+                b.textContent = opt;
+                b.onclick = () => {
+                    wrap.remove();
+                    document.getElementById('messageInput').value = opt;
+                    sendMessage();
+                };
+                wrap.appendChild(b);
+            });
+            chatContainer.appendChild(wrap);
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+        }
+
+        function sendMessage() {
+            if (conversationEnded) return;
+
+            const input = document.getElementById('messageInput');
+            const message = input.value.trim();
+
+            if (!message) return;
+
+            const oldOpts = document.getElementById('optionButtons');
+            if (oldOpts) oldOpts.remove();
+
+            addUserMessage(message);
+            conversationHistory.push({ role: 'user', message });
+
+            const currentQ = allQuestions[currentQuestion];
+
+            if (currentQ.type === 'info' && currentQ.field) {
+                userInfo[currentQ.field] = message;
+                document.getElementById(currentQ.field + 'Input').value = message;
+            }
+
+            // Capture preferred follow-up method
+            if (currentQuestion === 'wantGamePlan') {
+                const m = message.toLowerCase();
+                if (m.includes('email')) userInfo.followUpPref = 'email';
+                else if (m.includes('text')) userInfo.followUpPref = 'text';
+                else userInfo.followUpPref = 'appointment';
+            }
+
+            // Capture rent-specific data
+            if (currentQuestion === 'monthlyRent') {
+                const rentAmount = parseFloat(message.replace(/[^\d.]/g, ''));
+                userInfo.monthlyRent = rentAmount;
+            } else if (currentQuestion === 'yearsRented') {
+                const years = parseFloat(message.replace(/[^\d.]/g, ''));
+                userInfo.yearsRented = years;
+            }
+
+            input.value = '';
+            moveToNextQuestion(message);
+        }
+
+        function moveToNextQuestion(userResponse) {
+            const currentQ = allQuestions[currentQuestion];
+            let nextQuestion = 'end';
+
+            // Determine next question based on branches (case-insensitive / fuzzy)
+            if (currentQ.branches) {
+                const resp = (userResponse || '').trim().toLowerCase();
+                // Build a case-insensitive map of branch keys
+                let matchedKey = null;
+                for (const key of Object.keys(currentQ.branches)) {
+                    if (key === 'next') continue;
+                    const k = key.toLowerCase();
+                    if (resp === k || resp.startsWith(k) || k.startsWith(resp) || resp.includes(k)) {
+                        matchedKey = key;
+                        break;
+                    }
+                }
+                // Fallback: match against the question's listed options
+                if (!matchedKey && Array.isArray(currentQ.options)) {
+                    for (const opt of currentQ.options) {
+                        const o = opt.toLowerCase();
+                        if (resp === o || resp.startsWith(o) || o.startsWith(resp) || resp.includes(o)) {
+                            if (currentQ.branches[opt]) { matchedKey = opt; }
+                            break;
+                        }
+                    }
+                }
+                if (matchedKey) {
+                    nextQuestion = currentQ.branches[matchedKey];
+                } else if (currentQ.branches['next']) {
+                    nextQuestion = currentQ.branches['next'];
+                } else {
+                    // Last resort: take the first branch so the chat never dead-ends
+                    const firstKey = Object.keys(currentQ.branches)[0];
+                    nextQuestion = currentQ.branches[firstKey];
+                }
+            }
+
+            currentQuestion = nextQuestion;
+
+            const nextNode = allQuestions[currentQuestion];
+
+            if (nextNode && nextNode.type === 'farewell') {
+                // Not a prospect — friendly sign-off, still log the conversation
+                conversationEnded = true;
+                setTimeout(() => {
+                    addBotMessage(nextNode.question);
+                    speakMessage(nextNode.question);
+                    document.getElementById('downloadBtn').style.display = 'inline-block';
+                    setTimeout(showWheel, 1500);
+                }, 500);
+            } else if (currentQuestion === 'end' || !nextNode) {
+                conversationEnded = true;
+                setTimeout(() => {
+                    let closing;
+                    if (userInfo.followUpPref === 'email') {
+                        closing = "Perfect! You're all set. We'll email you the additional details shortly, and an agent is happy to help whenever you're ready.";
+                    } else if (userInfo.followUpPref === 'text') {
+                        closing = "Perfect! You're all set. We'll text you the additional details shortly, and an agent is happy to help whenever you're ready.";
+                    } else {
+                        closing = "Perfect! You're all set. One of our agents will reach out to lock in your appointment and build your game plan.";
+                    }
+                    addBotMessage(closing + " Would you like to download a copy of your consultation summary?");
+                    speakMessage(closing);
+                    document.getElementById('downloadBtn').style.display = 'inline-block';
+                    setTimeout(showWheel, 1500);
+                }, 500);
+            } else {
+                setTimeout(() => {
+                    let nextQ = allQuestions[currentQuestion];
+                    let questionText = nextQ.question;
+
+                    // Calculate rent paid for rentCalculation question
+                    if (currentQuestion === 'rentCalculation') {
+                        const monthlyRent = userInfo.monthlyRent || 0;
+                        const years = userInfo.yearsRented || 0;
+                        const totalPaid = monthlyRent * 12 * years;
+                        const formattedAmount = new Intl.NumberFormat('en-US', {
+                            style: 'currency',
+                            currency: 'USD',
+                            minimumFractionDigits: 0
+                        }).format(totalPaid);
+                        questionText = `💰 Wow! Did you know you've paid ${formattedAmount} towards your landlord's mortgage? How do you feel about that?`;
+                    }
+
+                    addBotMessage(questionText);
+
+                    if (nextNode.autoAdvance) {
+                        // Informational statement — show it, read it, then move on automatically
+                        const delay = nextNode.pauseAfter || 0;
+                        speakMessage(questionText, () => setTimeout(() => moveToNextQuestion(''), delay));
+                    } else {
+                        speakMessage(questionText);
+                        showOptions(nextQ.options);
+                    }
+                }, 500);
+            }
+        }
+
+        function addBotMessage(message) {
+            const chatContainer = document.getElementById('chatContainer');
+            const messageEl = document.createElement('div');
+            messageEl.className = 'message bot';
+            messageEl.innerHTML = `<div class="message-content">${escapeHtml(message)}</div>`;
+            chatContainer.appendChild(messageEl);
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+            conversationHistory.push({ role: 'bot', message });
+        }
+
+        function addUserMessage(message) {
+            const chatContainer = document.getElementById('chatContainer');
+            const messageEl = document.createElement('div');
+            messageEl.className = 'message user';
+            messageEl.innerHTML = `<div class="message-content">${escapeHtml(message)}</div>`;
+            chatContainer.appendChild(messageEl);
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+        }
+
+        function stripEmojis(text) {
+            return (text || '')
+                // Remove emoji / pictographs / symbols / flags
+                .replace(/[\u{1F000}-\u{1FAFF}\u{1F300}-\u{1F9FF}\u{2600}-\u{27BF}\u{2190}-\u{21FF}\u{2B00}-\u{2BFF}\u{FE00}-\u{FE0F}\u{1F1E6}-\u{1F1FF}\u{200D}\u{23E9}-\u{23FA}\u{2122}\u{2139}\u{2934}\u{2935}]/gu, '')
+                .replace(/\s{2,}/g, ' ')
+                .trim();
+        }
+
+        function speakMessage(message, onEnd) {
+            // Voice should never read emojis aloud
+            message = stripEmojis(message);
+            // Fallback reading time so auto-advance still works if speech is off/unsupported
+            const words = (message || '').split(/\s+/).length;
+            const readingMs = Math.max(2500, words * 320);
+
+            let fired = false;
+            const done = () => {
+                if (fired) return;
+                fired = true;
+                if (typeof onEnd === 'function') onEnd();
+            };
+
+            if (!synth) {
+                if (onEnd) setTimeout(done, readingMs);
+                return;
+            }
+
+            synth.cancel();
+            const utterance = new SpeechSynthesisUtterance(message);
+            const lang = document.getElementById('languageSelect').value;
+            utterance.lang = lang;
+
+            const voice = getPreferredVoice(lang);
+            if (voice) utterance.voice = voice;
+
+            // Warmer, more human cadence
+            utterance.rate = 1.0;
+            utterance.pitch = 1.08;
+            utterance.volume = 1;
+
+            if (onEnd) {
+                utterance.onend = done;
+                utterance.onerror = done;
+                // Safety net in case onend never fires
+                setTimeout(done, readingMs + 4000);
+            }
+
+            synth.speak(utterance);
+        }
+
+        function toggleVoiceInput() {
+            if (!recognition) {
+                showStatus('Speech recognition not supported in your browser', 'error');
+                return;
+            }
+
+            if (isListening) {
+                recognition.stop();
+            } else {
+                const lang = document.getElementById('languageSelect').value;
+                recognition.lang = lang;
+                recognition.start();
+                showStatus('Listening...', 'success');
+            }
+        }
+
+        function updateVoiceButton() {
+            const btn = document.getElementById('voiceBtn');
+            if (isListening) {
+                btn.classList.add('listening');
+                btn.textContent = '🎤 Listening...';
+            } else {
+                btn.classList.remove('listening');
+                btn.textContent = '🎤 Listen';
+            }
+        }
+
+        async function downloadForm() {
+            const name = document.getElementById('nameInput').value || 'Client';
+            const email = document.getElementById('emailInput').value || 'N/A';
+            const phone = document.getElementById('phoneInput').value || 'N/A';
+
+            const formData = {
+                name,
+                email,
+                phone,
+                conversation: conversationHistory,
+                timestamp: new Date().toISOString()
+            };
+
+            // Generate the PDF entirely in the browser (no server needed)
+            try {
+                if (!window.jspdf || !window.jspdf.jsPDF) {
+                    downloadLocalForm(formData);
+                    return;
+                }
+                const { jsPDF } = window.jspdf;
+                const doc = new jsPDF({ unit: 'pt', format: 'a4' });
+                const pageWidth = doc.internal.pageSize.getWidth();
+                const pageHeight = doc.internal.pageSize.getHeight();
+                const margin = 50;
+                const maxWidth = pageWidth - margin * 2;
+                let y = margin;
+
+                const addLine = (text, opts = {}) => {
+                    const size = opts.size || 11;
+                    const style = opts.style || 'normal';
+                    const color = opts.color || [51, 51, 51];
+                    doc.setFont('helvetica', style);
+                    doc.setFontSize(size);
+                    doc.setTextColor(color[0], color[1], color[2]);
+                    const lines = doc.splitTextToSize(text, maxWidth - (opts.indent || 0));
+                    lines.forEach(line => {
+                        if (y > pageHeight - margin) { doc.addPage(); y = margin; }
+                        doc.text(line, margin + (opts.indent || 0), y);
+                        y += size + 4;
+                    });
+                };
+
+                // Title
+                doc.setFont('helvetica', 'bold');
+                doc.setFontSize(22);
+                doc.setTextColor(0, 0, 0);
+                doc.text('Real Estate Consultation Form', pageWidth / 2, y, { align: 'center' });
+                y += 30;
+
+                addLine(`Generated: ${new Date(formData.timestamp).toLocaleString()}`, { size: 10, color: [120, 120, 120] });
+                y += 10;
+
+                addLine('CLIENT INFORMATION', { size: 14, style: 'bold', color: [0, 0, 0] });
+                y += 4;
+                addLine(`Name: ${formData.name}`, { size: 12 });
+                addLine(`Email: ${formData.email}`, { size: 12 });
+                addLine(`Phone: ${formData.phone}`, { size: 12 });
+                y += 12;
+
+                addLine('CONSULTATION SUMMARY', { size: 14, style: 'bold', color: [0, 0, 0] });
+                y += 4;
+                formData.conversation.forEach(msg => {
+                    addLine(`${msg.role.toUpperCase()}:`, { size: 11, style: 'bold', color: msg.role === 'bot' ? [102, 126, 234] : [51, 51, 51] });
+                    addLine(msg.message, { size: 11, indent: 14 });
+                    y += 4;
+                });
+
+                doc.save(`real-estate-form-${name.replace(/\s+/g, '-')}-${new Date().toISOString().split('T')[0]}.pdf`);
+                showStatus('Form downloaded successfully!', 'success');
+            } catch (error) {
+                // Fallback: plain-text download
+                downloadLocalForm(formData);
+            }
+        }
+
+        function downloadLocalForm(formData) {
+            const text = `REAL ESTATE CONSULTATION FORM
+=====================================
+Date: ${new Date().toLocaleDateString()}
+Time: ${new Date().toLocaleTimeString()}
+
+CLIENT INFORMATION
+-------------------
+Name: ${formData.name}
+Email: ${formData.email}
+Phone: ${formData.phone}
+
+CONVERSATION SUMMARY
+---------------------
+${formData.conversation.map(msg => `${msg.role.toUpperCase()}: ${msg.message}`).join('\n')}
+
+=====================================
+Generated: ${new Date().toISOString()}`;
+
+            const blob = new Blob([text], { type: 'text/plain' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `real-estate-form-${formData.name.replace(/\s+/g, '-')}-${new Date().toISOString().split('T')[0]}.txt`;
+            document.body.appendChild(a);
+            a.click();
+            window.URL.revokeObjectURL(url);
+            document.body.removeChild(a);
+            showStatus('Form downloaded successfully!', 'success');
+        }
+
+        function showStatus(message, type = 'info') {
+            const status = document.getElementById('status');
+            status.textContent = message;
+            status.className = 'status ' + type;
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+    </script>
+</body>
+</html>
